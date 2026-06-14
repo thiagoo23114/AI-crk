@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Run Kingdom - IA Conversacional</title>
+    <!-- Google Fonts: Outfit for body, Fredoka for headers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div id="cyber-bg-glow"></div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="login-container">
+        <div class="login-card glass">
+            <div class="login-header">
+                <div class="crown-icon">👑</div>
+                <h1>Cookie Run: Kingdom</h1>
+                <h2>Portal de Seguridad IA</h2>
+                <p>Acceso restringido para el resguardo de la API del Reino</p>
+            </div>
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="email-input">Correo Gmail</label>
+                    <div class="input-wrapper">
+                        <span class="lock-icon">📧</span>
+                        <input type="email" id="email-input" placeholder="usuario@gmail.com" required autocomplete="email">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password-input">Contraseña profesional</label>
+                    <div class="input-wrapper">
+                        <span class="lock-icon">🔐</span>
+                        <input type="password" id="password-input" placeholder="Tu contraseña segura" required autocomplete="current-password">
+                    </div>
+                </div>
+                <button type="submit" id="login-btn">
+                    <span>Iniciar sesión</span>
+                    <div class="loader" id="login-loader"></div>
+                </button>
+                <div id="login-error" class="error-msg"></div>
+            </form>
+
+            <div class="auth-divider">o</div>
+
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="register-email">Crear cuenta con Gmail</label>
+                    <div class="input-wrapper">
+                        <span class="lock-icon">🆕</span>
+                        <input type="email" id="register-email" placeholder="nuevousuario@gmail.com" required autocomplete="email">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Contraseña profesional</label>
+                    <div class="input-wrapper">
+                        <span class="lock-icon">🛡️</span>
+                        <input type="password" id="register-password" placeholder="Mínimo 8 caracteres" required autocomplete="new-password">
+                    </div>
+                </div>
+                <button type="submit" id="register-btn" class="secondary-btn">
+                    <span>Registrar cuenta</span>
+                    <div class="loader" id="register-loader"></div>
+                </button>
+                <div id="register-error" class="error-msg"></div>
+                <div id="register-success" class="success-msg"></div>
+            </form>
+            <div class="login-footer">
+                <p>&copy; 2026 - Cookie Run Kingdom Conversational AI System</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="app-wrapper hidden">
+        <!-- SIDEBAR: CHARACTER LIST -->
+        <aside class="sidebar glass">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-crown">👑</span>
+                    <span class="logo-text">CRK AI Hub</span>
+                </div>
+                <button id="logout-btn" title="Cerrar Sesión">🚪</button>
+            </div>
+            
+            <div class="search-filter-box">
+                <input type="text" id="search-input" placeholder="Buscar galleta..." class="glass-input">
+                
+                <div class="filter-row">
+                    <select id="rarity-filter" class="glass-select">
+                        <option value="">Todas las Categorías</option>
+                        <option value="Ancient">👑 Galletas Antiguas</option>
+                        <option value="Beast">🌪️ Las Cinco Bestias</option>
+                        <option value="Legendary">🌟 Legendarias / Dragones</option>
+                        <option value="Common">🍪 Iniciales y Comunes</option>
+                    </select>
+                </div>
+                <div class="filter-row">
+                    <select id="class-filter" class="glass-select">
+                        <option value="">Todas las Clases</option>
+                        <option value="Defense">🛡️ Defensa (Defense)</option>
+                        <option value="Charge">⚔️ Carga (Charge)</option>
+                        <option value="Magic">🔮 Magia (Magic)</option>
+                        <option value="Ambush">👣 Emboscada (Ambush)</option>
+                        <option value="Bomber">💣 Bombardero (Bomber)</option>
+                        <option value="Ranged">🎯 Tirador (Ranged)</option>
+                        <option value="Support">🤝 Apoyo (Support)</option>
+                        <option value="Healer">💚 Curación (Healer)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="character-list" class="character-scroll">
+                <!-- Character cards rendered dynamically -->
+            </div>
+        </aside>
+
+        <!-- MAIN INTERACTION WINDOW -->
+        <main class="main-content glass">
+            <!-- WELCOME SCREEN -->
+            <div id="welcome-view" class="view-panel">
+                <div class="welcome-box">
+                    <span class="welcome-badge">Módulo de IA Conversacional Activo</span>
+                    <h1>¡Bienvenido a las Crónicas del Destino!</h1>
+                    <p class="welcome-desc">
+                        Conversa con los héroes ancestrales, las bestias de Beast-Yeast y tus compañeros comunes.
+                        Cada galleta imita su personalidad oficial y **recuerda tus gustos, nombre y detalles** 
+                        de vuestras interacciones.
+                    </p>
+
+                    <!-- DYNAMIC CAROUSEL SECTION -->
+                    <div class="carousel-section">
+                        <h3>Galería del Reino</h3>
+                        <div class="carousel-container">
+                            <div class="carousel-track" id="carousel-track">
+                                <!-- Slides will be rendered here dynamically -->
+                            </div>
+                            <button class="carousel-btn prev-btn" id="prev-slide">◀</button>
+                            <button class="carousel-btn next-btn" id="next-slide">▶</button>
+                        </div>
+                    </div>
+
+                    <!-- USER GLOBAL MEMORIES SECTION -->
+                    <div class="global-memories-card glass">
+                        <div class="card-header">
+                            <span class="card-icon">📖</span>
+                            <h3>Libro de Recuerdos Colectivos</h3>
+                        </div>
+                        <p>Esto es lo que las Galletas recuerdan de ti a través de tus interacciones:</p>
+                        <div id="global-memories-list" class="memories-grid">
+                            <div class="no-memories">Ninguna galleta te conoce todavía. ¡Comienza a chatear con ellas!</div>
+                        </div>
+                        <div class="card-actions">
+                            <button id="clear-data-btn" class="danger-btn">Borrar todo el historial y memorias</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAT VIEW -->
+            <div id="chat-view" class="view-panel hidden">
+                <div class="chat-header">
+                    <div class="chat-header-info">
+                        <div class="chat-avatar" id="current-chat-avatar">PV</div>
+                        <div>
+                            <h2 id="current-chat-name">Pure Vanilla Cookie</h2>
+                            <p id="current-chat-meta">👑 Ancient &bull; 💚 Healer &bull; Reino de Vainilla Pura</p>
+                        </div>
+                    </div>
+                    <button class="close-chat-btn" id="close-chat">Volver al inicio</button>
+                </div>
+
+                <!-- Chat bubble box -->
+                <div class="chat-messages" id="chat-messages-container">
+                    <!-- Messages dynamically rendered -->
+                </div>
+
+                <!-- Chat input -->
+                <div class="chat-input-area">
+                    <div id="bg-typing-indicator" class="typing-indicator hidden">
+                        <span id="typing-cookie-name">Pure Vanilla</span> está pensando...
+                        <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                    </div>
+                    <form id="chat-form" class="chat-input-form">
+                        <input type="text" id="chat-input" placeholder="Escribe un mensaje para tu galleta..." autocomplete="off" required>
+                        <button type="submit" id="send-btn">
+                            <svg viewBox="0 0 24 24" width="24" height="24">
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" fill="currentColor"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT SIDE PANEL: DETAILS & MEMORIES -->
+        <aside class="detail-sidebar glass">
+            <!-- Default side state -->
+            <div id="no-detail-view" class="side-panel-state">
+                <div class="dossier-placeholder">
+                    <span class="dossier-icon">📁</span>
+                    <h3>Dossier del Reino</h3>
+                    <p>Selecciona una galleta para ver sus detalles de combate, lore oficial e historial de memorias.</p>
+                </div>
+            </div>
+
+            <!-- Selected character detail state -->
+            <div id="detail-view" class="side-panel-state hidden">
+                <div class="tabs-header">
+                    <button class="tab-btn active" data-tab="tab-dossier">Dossier</button>
+                    <button class="tab-btn" data-tab="tab-memories">Memoria</button>
+                </div>
+
+                <!-- TAB: DOSSIER -->
+                <div id="tab-dossier" class="tab-content">
+                    <div class="detail-section">
+                        <h3 class="section-title">Rol de Combate</h3>
+                        <div class="class-card glass">
+                            <div class="class-card-header">
+                                <span class="class-icon" id="detail-class-icon">🛡️</span>
+                                <span class="class-name" id="detail-class-name">Defensa (Defense)</span>
+                            </div>
+                            <p class="class-desc" id="detail-class-desc">
+                                Protegen la línea delantera absorbiendo daño de los enemigos.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3 class="section-title">Lore Oficial</h3>
+                        <p class="lore-text" id="detail-lore">
+                            Cargando lore del reino...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TAB: MEMORIES -->
+                <div id="tab-memories" class="tab-content hidden">
+                    <div class="detail-section">
+                        <h3 class="section-title">Memoria Global</h3>
+                        <p class="memory-help">Lo que compartes con todas las galletas (ej: tu nombre):</p>
+                        <ul class="memory-list" id="local-global-memories">
+                            <li class="empty-memory">No hay memorias globales aún.</li>
+                        </ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3 class="section-title">Recuerdos Específicos</h3>
+                        <p class="memory-help">Lo que esta galleta recuerda de ti específicamente:</p>
+                        <ul class="memory-list" id="local-char-memories">
+                            <li class="empty-memory">No recuerda nada en específico todavía.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
